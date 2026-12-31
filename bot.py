@@ -24,12 +24,11 @@ sessions = {}
 
 SIGNATURE = "\n\n👤 Основатель: @amaraIov"
 
-# Список бесплатных моделей LLM7 — если первая не сработает, пробуем следующую
 MODELS = [
     "deepseek-v4-flash-0731",
     "gpt-oss:20b",
-    "mistral-Nemo-Instruct-2407",
-    "qwen2.5-coder:32b",
+    "codestral-latest",
+    "minimax-m2.7",
 ]
 
 def ask_ai(messages):

@@ -24,18 +24,34 @@ sessions = {}
 
 SIGNATURE = "\n\n👤 Основатель: @amaraIov"
 
+# Список бесплатных моделей LLM7 — если первая не сработает, пробуем следующую
+MODELS = [
+    "deepseek-v4-flash-0731",
+    "gpt-oss:20b",
+    "mistral-Nemo-Instruct-2407",
+    "qwen2.5-coder:32b",
+]
+
 def ask_ai(messages):
-    r = requests.post(
-        "https://api.llm7.io/v1/chat/completions",
-        json={"model": "deepseek-v4-flash", "messages": messages},
-        timeout=60
-    )
-    r.raise_for_status()
-    data = r.json()
-    try:
-        return data["choices"][0]["message"]["content"]
-    except (KeyError, IndexError, TypeError):
-        return str(data)
+    last_error = "не удалось получить ответ"
+    for model in MODELS:
+        try:
+            r = requests.post(
+                "https://api.llm7.io/v1/chat/completions",
+                json={"model": model, "messages": messages},
+                timeout=60
+            )
+            if r.status_code != 200:
+                last_error = f"{model}: {r.status_code} {r.text[:200]}"
+                continue
+            data = r.json()
+            content = data.get("choices", [{}])[0].get("message", {}).get("content")
+            if content:
+                return content
+            last_error = f"{model}: пустой ответ"
+        except Exception as e:
+            last_error = f"{model}: {e}"
+    return f"Ошибка: {last_error}"
 
 @dp.message(F.text)
 async def handle(msg):

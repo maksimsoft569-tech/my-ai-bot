@@ -24,15 +24,15 @@ sessions = {}
 
 SIGNATURE = "\n\n👤 Основатель: @amaraIov"
 
+# Только подтверждённые бесплатные модели (ноябрь 2026)
 MODELS = [
-    "deepseek-v4-flash-0731",
-    "gpt-oss:20b",
     "codestral-latest",
-    "minimax-m2.7",
+    "gpt-oss:20b",
+    "deepseek-v4-flash-0731",
 ]
 
 def ask_ai(messages):
-    last_error = "не удалось получить ответ"
+    last_error = "все модели недоступны"
     for model in MODELS:
         try:
             r = requests.post(
@@ -41,7 +41,7 @@ def ask_ai(messages):
                 timeout=60
             )
             if r.status_code != 200:
-                last_error = f"{model}: {r.status_code} {r.text[:200]}"
+                last_error = f"{model}: {r.status_code}"
                 continue
             data = r.json()
             content = data.get("choices", [{}])[0].get("message", {}).get("content")

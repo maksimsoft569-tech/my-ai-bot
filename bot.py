@@ -26,7 +26,7 @@ def ask_ai(messages):
     r = requests.post(
         "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
         json={
-            "model": "DeepSeek-V4.1-Flash-1017",
+            "model": "Qwen3.8-27B",
             "messages": messages
         },
         timeout=60
